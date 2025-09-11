@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - Respawn Seat{% endblock %}
+
+{% block content %}
+<div style="display: flex; gap: 2rem; margin-bottom: 2rem;">
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">← بازگشت به محصولات</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h1>{{ product.name }}</h1>
+    </div>
+    <div class="card-body">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;">
+            <div>
+                {% set images = product.images if product.images else [] %}
+                {% set first_image = (images[0] if images|length > 0 else None) %}
+                {% if first_image %}
+                <div style="width:100%;">
+                    <img id="mainImage" src="{{ url_for('static', filename='uploads/' ~ first_image) }}" alt="{{ product.name }}" style="width:100%; max-height:420px; height:auto; object-fit:cover; border-radius:10px; background:#eee;">
+                    <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.75rem;">
+                        <button id="thumbPrev" type="button" class="btn btn-secondary" style="flex:0 0 auto;">‹</button>
+                        <div id="thumbStrip" style="display:flex; gap:0.5rem; overflow-x:auto; scroll-behavior:smooth; padding:0.25rem; flex:1 1 auto;">
+                            {% for img in images %}
+                            <img data-src="{{ url_for('static', filename='uploads/' ~ img) }}" src="{{ url_for('static', filename='uploads/' ~ img) }}" style="width:90px; height:90px; object-fit:cover; border-radius:8px; background:#eee; cursor:pointer; border:2px solid {% if loop.first %}#667eea{% else %}transparent{% endif %};">
+                            {% endfor %}
+                        </div>
+                        <button id="thumbNext" type="button" class="btn btn-secondary" style="flex:0 0 auto;">›</button>
+                    </div>
+                </div>
+                {% else %}
+                <div style="height: 300px; background: linear-gradient(45deg, #f0f0f0, #e0e0e0); display: flex; align-items: center; justify-content: center; border-radius: 10px;">
+                    <span style="font-size: 5rem;">🖥️</span>
+                </div>
+                {% endif %}
+            </div>
+            <div>
+                <div class="price" style="font-size: 2rem; margin-bottom: 1rem;">{{ product.price | toman }} تومان</div>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <strong>موجودی:</strong> 
+                    <span style="color: {{ 'green' if product.stock > 0 else 'red' }}; font-weight: bold;">
+                        {{ product.stock }} عدد
+                    </span>
+                </div>
+                
+                <div style="margin-bottom: 2rem;">
+                    <h3>توضیحات</h3>
+                    <p style="line-height: 1.8; color: #666;">{{ product.description }}</p>
+                </div>
+                
+                {% if product.stock > 0 %}
+                <form id="addToCartForm" style="display: flex; gap: 1rem; align-items: center;">
+                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                    <div class="form-group" style="margin: 0; width: auto;">
+                        <label for="quantity">تعداد:</label>
+                        <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock }}" style="width: 80px;">
+                    </div>
+                    <button type="submit" class="btn" style="margin: 0;">افزودن به سبد</button>
+                </form>
+                {% else %}
+                <div style="padding: 1rem; background-color: #f8d7da; color: #721c24; border-radius: 5px; text-align: center;">
+                    <strong>ناموجود</strong>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('addToCartForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch('{{ url_for("add_to_cart") }}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+        } else {
+            alert(data.message);
+            if (data.message.includes('وارد')) {
+                window.location.href = '{{ url_for("login") }}';
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+    });
+});
+
+// Thumbnails interaction
+(function(){
+  const strip = document.getElementById('thumbStrip');
+  const main = document.getElementById('mainImage');
+  const prevBtn = document.getElementById('thumbPrev');
+  const nextBtn = document.getElementById('thumbNext');
+  if (!strip || !main) return;
+  strip.addEventListener('click', function(e){
+    const target = e.target;
+    if (target && target.tagName === 'IMG' && target.dataset.src) {
+      main.src = target.dataset.src;
+      // highlight active
+      Array.from(strip.querySelectorAll('img')).forEach(img => img.style.border = '2px solid transparent');
+      target.style.border = '2px solid #667eea';
+    }
+  });
+  const scrollAmount = 200;
+  if (prevBtn) prevBtn.addEventListener('click', function(){ strip.scrollLeft -= scrollAmount; });
+  if (nextBtn) nextBtn.addEventListener('click', function(){ strip.scrollLeft += scrollAmount; });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,12 @@
+{
+  "admin": {
+    "password": "admin123",
+    "is_superuser": true,
+    "email": "admin@store.com"
+  },
+  "\u0639\u0631\u0641\u0627\u0646": {
+    "password": "123456",
+    "is_superuser": false,
+    "email": "ebagheryvand8331@gmail.com"
+  }
+}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}سبد خرید - فروشگاه صندلی گیمینگ{% endblock %}
+
+{% block content %}
+<h1>سبد خرید</h1>
+
+{% if cart_items %}
+<div style="display: grid; gap: 1rem;">
+    {% for item in cart_items %}
+    {% set first_image = (item.product.images[0] if item.product.images and item.product.images|length > 0 else None) %}
+    <div class="card">
+        <div class="card-body" style="padding: 1rem 1rem;">
+            <div class="cart-row" style="display:flex; flex-direction: row; align-items: center; gap: 1rem;">
+                <div class="cart-thumb" style="flex: 0 0 auto;">
+                    {% if first_image %}
+                    <img src="{{ url_for('static', filename='uploads/' ~ first_image) }}" alt="{{ item.product.name }}" style="width: 90px; height: 90px; object-fit: cover; border-radius: 8px; background:#eee;">
+                    {% else %}
+                    <div style="width:90px; height:90px; border-radius:8px; background:linear-gradient(45deg,#f0f0f0,#e0e0e0); display:flex; align-items:center; justify-content:center;">🖥️</div>
+                    {% endif %}
+                </div>
+                <div class="cart-info" style="flex:1 1 auto; text-align:left;">
+                    <h3 style="margin-bottom: 0.25rem;">{{ item.product.name }}</h3>
+                    <div style="color:#666; font-size:0.9rem;">تعداد: {{ item.quantity }}</div>
+                </div>
+                <div class="cart-price-actions" style="flex:0 0 160px; text-align:right;">
+                    <div style="font-weight:bold; color:#667eea;">{{ item.product.price | toman }} تومان</div>
+                    <div style="margin-top:0.5rem; font-weight:bold;">جمع: {{ item.total | toman }} تومان</div>
+                    <button onclick="removeFromCart('{{ item.product.id }}')" class="btn btn-danger" style="margin-top:0.5rem;">حذف</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div style="margin-top: 2rem; text-align: center;">
+    <div style="background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: inline-block;">
+        <h2 style="margin-bottom: 1rem;">مبلغ کل: {{ total | toman }} تومان</h2>
+        <p style="color: #666; margin-bottom: 1.5rem;">{{ cart_items|length }} قلم در سبد</p>
+        <button class="btn" style="font-size: 1.2rem; padding: 1rem 2rem;">ادامه خرید</button>
+    </div>
+</div>
+
+{% else %}
+<div style="text-align: center; padding: 3rem; background: white; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+    <h2>سبد خرید شما خالی است</h2>
+    <p style="margin: 1rem 0; color: #666;">محصولی به سبد اضافه کنید.</p>
+    <a href="{{ url_for('index') }}" class="btn">مشاهده محصولات</a>
+</div>
+{% endif %}
+
+<script>
+function removeFromCart(productId) {
+    if (confirm('آیا از حذف این محصول مطمئن هستید؟')) {
+        const formData = new FormData();
+        formData.append('product_id', productId);
+        
+        fetch('{{ url_for("remove_from_cart") }}', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('خطایی رخ داد. دوباره تلاش کنید.');
+        });
+    }
+}
+</script>
+{% endblock %}

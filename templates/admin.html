@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}پنل مدیریت - فروشگاه صندلی گیمینگ{% endblock %}
+
+{% block content %}
+<h1>پنل مدیریت</h1>
+<p style="margin-bottom: 2rem; color: #666;">مدیریت محصولات و کاربران</p>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2>محصولات ({{ products|length }})</h2>
+        </div>
+        <div class="card-body">
+            {% for product in products.values() %}
+            <div style="border: 1px solid #ddd; border-radius: 5px; padding: 1rem; margin-bottom: 1rem;">
+                <h4>{{ product.name }}</h4>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: bold; color: #667eea;">{{ product.price | toman }} تومان</span>
+                    <span style="color: #28a745;">موجودی: {{ product.stock }}</span>
+                </div>
+                <form action="{{ url_for('admin_edit_product', product_id=product.id) }}" method="POST" enctype="multipart/form-data" style="margin-top: 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem;">
+                    <input type="text" name="name" placeholder="نام" value="{{ product.name }}">
+                    <input type="text" name="description" placeholder="توضیحات" value="{{ product.description }}">
+                    <input type="number" step="1" name="price" placeholder="قیمت (تومان)" value="{{ (product.price | float) | int }}">
+                    <input type="number" name="stock" placeholder="موجودی" value="{{ product.stock }}">
+                    <select name="category_id">
+                        <option value="" {% if not product.category_id %}selected{% endif %}>بدون دسته‌بندی</option>
+                        {% for cid, cat in categories.items() %}
+                        <option value="{{ cid }}" {% if product.category_id == cid %}selected{% endif %}>{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="file" name="images" accept="image/*" multiple>
+                    <button class="btn" type="submit">به‌روزرسانی</button>
+                </form>
+                <form action="{{ url_for('admin_delete_product', product_id=product.id) }}" method="POST" onsubmit="return confirm('محصول حذف شود؟');" style="margin-top: 0.5rem;">
+                    <button class="btn btn-danger" type="submit">حذف</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2>دسته‌بندی‌ها ({{ categories|length }})</h2>
+        </div>
+        <div class="card-body">
+            {% for cid, cat in categories.items() %}
+            <div style="border: 1px solid #ddd; border-radius: 5px; padding: 1rem; margin-bottom: 1rem;">
+                <form action="{{ url_for('admin_edit_category', category_id=cid) }}" method="POST" style="display:flex; gap:0.5rem; align-items:center;">
+                    <input type="text" name="name" value="{{ cat.name }}" style="flex:1;">
+                    <button class="btn" type="submit">به‌روزرسانی</button>
+                </form>
+                <form action="{{ url_for('admin_delete_category', category_id=cid) }}" method="POST" onsubmit="return confirm('حذف دسته‌بندی؟');" style="margin-top:0.5rem;">
+                    <button class="btn btn-danger" type="submit">حذف</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>افزودن محصول جدید</h2>
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('admin_create_product') }}" method="POST" enctype="multipart/form-data" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <input type="text" name="name" placeholder="نام محصول" required>
+            <input type="text" name="description" placeholder="توضیحات">
+            <input type="number" step="1" name="price" placeholder="قیمت (تومان)" required>
+            <input type="number" name="stock" placeholder="موجودی" required>
+            <select name="category_id">
+                <option value="">بدون دسته‌بندی</option>
+                {% for cid, cat in categories.items() %}
+                <option value="{{ cid }}">{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+            <input type="file" name="images" accept="image/*" multiple>
+            <button type="submit" class="btn">افزودن</button>
+        </form>
+    </div>
+</div>
+
+<div class="card" style="margin-top:1rem;">
+    <div class="card-header">
+        <h2>افزودن دسته‌بندی جدید</h2>
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('admin_create_category') }}" method="POST" style="display:flex; gap:0.5rem;">
+            <input type="text" name="name" placeholder="نام دسته‌بندی" required style="flex:1;">
+            <button class="btn" type="submit">افزودن</button>
+        </form>
+    </div>
+</div>
+
+ 
+{% endblock %}
