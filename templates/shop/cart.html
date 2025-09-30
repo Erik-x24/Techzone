@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="layout" style="grid-template-columns:1fr;">
+  <div class="auth-card" style="max-width:720px;">
+    <h2>سبد خرید</h2>
+    {% if items %}
+      <ul style="list-style:none;padding:0;margin:0;">
+        {% for row in items %}
+          <li style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee;">
+            <div>
+              <strong>{{ row.product.title }}</strong>
+              <div class="muted">قیمت واحد: {{ row.product.price }} | تعداد: {{ row.quantity }}</div>
+            </div>
+            <div>
+              {{ row.line_total }} تومان
+              <a class="btn secondary" style="margin-right:8px;" href="{% url 'shop:cart_remove' row.product.id %}">حذف یکی</a>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+      <div style="display:flex;justify-content:space-between;margin-top:12px;font-weight:700;">
+        <span>مجموع</span>
+        <span>{{ total }} تومان</span>
+      </div>
+    {% else %}
+      <p>سبد خرید شما خالی است.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+

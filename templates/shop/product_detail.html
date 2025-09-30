@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="layout" style="grid-template-columns:1fr;">
+  <article class="product" style="max-width:720px;margin:0 auto;width:100%;">
+    {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.title }}" style="height:320px;">
+    {% else %}
+      <img src="/static/img/placeholder.png" alt="no image" style="height:320px;">
+    {% endif %}
+    <h2>{{ product.title }}</h2>
+    <div class="price">{{ product.price }} تومان</div>
+    <p>{{ product.description }}</p>
+    <a class="btn" href="{% url 'shop:cart_add' product.id %}">افزودن به سبد</a>
+  </article>
+</div>
+{% endblock %}
+
