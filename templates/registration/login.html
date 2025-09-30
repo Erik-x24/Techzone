@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-card">
+  <h2>ورود</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <label for="id_username">نام کاربری</label>
+    {{ form.username }}
+    <label for="id_password">رمز عبور</label>
+    {{ form.password }}
+    <button class="btn" type="submit">ورود</button>
+  </form>
+</div>
+{% endblock %}
+
